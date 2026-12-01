@@ -2,15 +2,18 @@ package com.github.ldavid432.cleanchat;
 
 import com.github.ldavid432.cleanchat.data.ChatChannel;
 import com.github.ldavid432.cleanchat.data.GameModeIcon;
-import static com.github.ldavid432.cleanchat.util.CleanChatUtil.getTextLength;
-import static com.github.ldavid432.cleanchat.util.CleanChatUtil.getTextLineCount;
-import static com.github.ldavid432.cleanchat.util.CleanChatUtil.imgTagRegex;
-import static com.github.ldavid432.cleanchat.util.CleanChatUtil.wrapWithBrackets;
-import static com.github.ldavid432.cleanchat.util.CleanChatUtil.wrapWithChannelNameRegex;
 import com.github.ldavid432.cleanchat.util.FormatterExtractor;
 import com.google.common.annotations.VisibleForTesting;
-import java.awt.Color;
-import static java.lang.Math.max;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import net.runelite.api.Client;
+import net.runelite.api.widgets.Widget;
+
+import javax.annotation.Nullable;
+import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -20,14 +23,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.NonNull;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import net.runelite.api.Client;
-import net.runelite.api.widgets.Widget;
+
+import static com.github.ldavid432.cleanchat.util.CleanChatUtil.*;
+import static java.lang.Math.max;
+import org.apache.commons.lang3.tuple.Pair;
 
 @Slf4j
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
@@ -63,8 +62,6 @@ public class ChatWidgetGroup
 	// X of group at creation within game canvas
 	@Getter
 	private int x;
-	// X of group at creation within parent
-	private int widgetX;
 
 	public int messageIndent = 0;
 	public int channelIndent = 0;
@@ -89,22 +86,11 @@ public class ChatWidgetGroup
 	{
 		this(channel, name, message, clickBox, unused, channelMatch, channelMatch != null ? channelMatch.getChannel() : null);
 		this.rank = rank;
-		Widget leftmost = Stream.of(channel, message, name, rank)
+		x = Stream.of(channel, message, name, rank)
 			.filter(widget -> widget != null && !widget.isHidden())
-			.reduce((widget1, widget2) -> {
-				if (widget1.getOriginalX() < widget2.getOriginalX())
-				{
-					return widget1;
-				}
-				else
-				{
-					return widget2;
-				}
-			})
-			.orElseGet(() -> Objects.requireNonNullElse(channel, message));
-
-		x = leftmost.getCanvasLocation().getX();
-		widgetX = leftmost.getOriginalX();
+			.map(Widget::getOriginalX)
+			.reduce(Integer::min)
+			.orElseGet(() -> Objects.requireNonNullElse(channel, message).getOriginalX());
 	}
 
 	private void onNonNullWidgets(Consumer<Widget> action, Widget... widgets)
@@ -328,7 +314,7 @@ public class ChatWidgetGroup
 		if (widget == null) return;
 		// TODO: It would be nice to actually make the shifting perform the correct amount instead of
 		//  resorting to a hard cap. Currently this only seems to be an issue for guest clan chat
-		widget.setOriginalX(Math.max(widget.getOriginalX() - width, widgetX));
+		widget.setOriginalX(Math.max(widget.getOriginalX() - width, x));
 		widget.revalidate();
 	}
 

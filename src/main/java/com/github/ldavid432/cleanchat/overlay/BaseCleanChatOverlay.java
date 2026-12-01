@@ -109,7 +109,7 @@ public abstract class BaseCleanChatOverlay extends Overlay
 
 		for (ChatWidgetGroup group: visibleChats)
 		{
-			render(graphics, group.getX(), group.getY(), group, isPrivateSplitChat);
+			render(graphics, container.getCanvasLocation().getX() + group.getX(), group.getY(), group, isPrivateSplitChat);
 		}
 	}
 
