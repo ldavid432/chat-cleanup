@@ -366,6 +366,22 @@ public class ChatWidgetGroup
 		widget.revalidate();
 	}
 
+	private Pair<TimestampWidgetType, Widget> getTimestampWidget()
+	{
+		return Stream.of(
+			Pair.of(TimestampWidgetType.CHANNEL, channel),
+			Pair.of(TimestampWidgetType.NAME, name),
+			Pair.of(TimestampWidgetType.MESSAGE, message)
+		).filter(p -> p.getValue() != null).findFirst().get();
+	}
+
+	// TODO: See if we can avoid using an enum
+	private enum TimestampWidgetType {
+		CHANNEL,
+		NAME,
+		MESSAGE
+	}
+
 	public void extractTimestamp(FormatterExtractor.ExtractionResult template, int timestampWidth, Client client)
 	{
 		if (template == null)
@@ -374,67 +390,44 @@ public class ChatWidgetGroup
 			return;
 		}
 
-		// TODO: Surely this can be abstracted
-		if (channel != null)
-		{
-			timestamp = FormatterExtractor.extractFromText(template, channel.getText());
-			if (timestamp != null)
-			{
-				channelIndent += max(0, timestampWidth);
-				processExtractedTimestamp(
-					timestamp,
-					channel,
-					client,
-					timestampWidth,
-					rank,
-					name
-				);
-			}
-		}
+		Pair<TimestampWidgetType, Widget> timestampPair = getTimestampWidget();
+		Widget timestampWidget = timestampPair.getRight();
+		TimestampWidgetType type = timestampPair.getLeft();
 
-		if (name != null && timestamp == null)
-		{
-			timestamp = FormatterExtractor.extractFromText(template, name.getText());
-			if (timestamp != null)
-			{
-				nameIndent += max(0, timestampWidth);
-				processExtractedTimestamp(
-					timestamp,
-					name,
-					client,
-					timestampWidth
-				);
-			}
-		}
+		timestamp = FormatterExtractor.extractFromText(template, timestampWidget.getText());
 
 		if (timestamp == null)
 		{
-			timestamp = FormatterExtractor.extractFromText(template, message.getText());
-			if (timestamp != null)
-			{
-				messageIndent += max(0, timestampWidth);
-				processExtractedTimestamp(
-					timestamp,
-					message,
-					client,
-					timestampWidth
-				);
-			}
+			return;
 		}
-	}
 
-	private void processExtractedTimestamp(FormatterExtractor.ExtractionResult timestamp, Widget widget, Client client,
-		int timestampWidth, Widget... widgetsToShift)
-	{
-		int originalTimestampWidth = getTextLength(widget.getText(), client) - getTextLength(timestamp.getRemainingText(), client);
+		Widget[] widgetsToShift = null;
+
+		switch (type) {
+			case CHANNEL:
+				channelIndent += max(0, timestampWidth);
+				widgetsToShift = new Widget[]{name, rank};
+				break;
+			case NAME:
+				nameIndent += max(0, timestampWidth);
+				break;
+			case MESSAGE:
+				messageIndent += max(0, timestampWidth);
+				break;
+		}
+
+		int originalTimestampWidth = getTextLength(timestampWidget.getText(), client) - getTextLength(timestamp.getRemainingText(), client);
 		int timestampWidthAdded = max(0, timestampWidth - originalTimestampWidth);
-		widget.setText(timestamp.getRemainingText());
+		timestampWidget.setText(timestamp.getRemainingText());
 
 		messageIndent += timestampWidthAdded;
 
-		for (Widget widgetToShift : widgetsToShift)
+		if (widgetsToShift != null)
 		{
-			shiftRight(widgetToShift, timestampWidthAdded);
+			for (Widget widgetToShift : widgetsToShift)
+			{
+				shiftRight(widgetToShift, timestampWidthAdded);
+			}
 		}
 	}
 
