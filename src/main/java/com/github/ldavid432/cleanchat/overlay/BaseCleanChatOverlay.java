@@ -79,8 +79,9 @@ public abstract class BaseCleanChatOverlay extends Overlay
 
 		for (ChatWidgetGroup group : chatWidgetGroups)
 		{
-			boolean isVisibleInChat = group.getY() >= container.getCanvasLocation().getY() &&
-				group.getY() + group.getHeight() <= container.getCanvasLocation().getY() + container.getHeight();
+			// Check if the middle of the message is in the chatbox
+			boolean isVisibleInChat = group.getY() + (group.getHeight() / 2) >= container.getCanvasLocation().getY() &&
+				group.getY() + (group.getHeight() / 2) <= container.getCanvasLocation().getY() + container.getHeight();
 
 			if (isVisibleInChat)
 			{
