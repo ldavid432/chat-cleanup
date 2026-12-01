@@ -64,19 +64,17 @@ public class PrivateMessageEditor
 						group.replaceText("From ", "", "From ", client, group.name, group.message);
 					}
 
-					group.calculateWidgetSizes(client);
-
-					group.calculateMessageIndent(config);
-
 					if (!config.hiddenGameModeIcons().isEmpty())
 					{
 						group.hideGameModeIcons(config.hiddenGameModeIcons(), client);
 					}
 
-					if (timestampIntegration.isFixedWidthTimestampEnabled())
-					{
-						group.extractTimestamp(timestampIntegration.getTimestampTemplate(), timestampIntegration.getTimestampTemplateWidth(), client);
-					}
+					group.calculateWidgetSizes(client);
+
+					group.extractTimestamp(timestampIntegration.getTimestampTemplate(), timestampIntegration.getTimestampTemplateWidth(),
+						client, timestampIntegration.isFixedWidthTimestampEnabled());
+
+					group.calculateMessageIndent(config);
 
 					group.applyIndent();
 

@@ -81,7 +81,6 @@ I am not against adding support for other characters (i.e. letters) so if you us
 ### Known Issues
 
 - **Setting an indentation mode other than the default (`Message`) may shift the start of multi-line messages to the right +/- 1/2 pixels**
-- `Channel`/`Name` Indent modes for non-chat channels (i.e. public chat) act like `Start`
 - After hopping clan/gim broadcasts don't have a channel for a few seconds
   - Unfortunately this seems to just be a Chat History plugin or maybe even Jagex bug where the channel is not populated until you actually reconnect to it
   - I may look at fixing this as a new "feature" in the future, but it is not caused by the Clean Chat plugin

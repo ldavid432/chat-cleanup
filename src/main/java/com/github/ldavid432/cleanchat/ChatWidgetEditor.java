@@ -213,6 +213,11 @@ public class ChatWidgetEditor
 							group.removeRank();
 						}
 
+						if (!config.hiddenGameModeIcons().isEmpty())
+						{
+							group.hideGameModeIcons(config.hiddenGameModeIcons(), client);
+						}
+
 						group.calculateChannelWidgetSizes(matchedChannelName, widgetChannelText, client);
 					}
 					else
@@ -224,20 +229,20 @@ public class ChatWidgetEditor
 							group.replaceText("From ", "", "From ", client, group.name, group.message);
 						}
 
+						if (!config.hiddenGameModeIcons().isEmpty())
+						{
+							group.hideGameModeIcons(config.hiddenGameModeIcons(), client);
+						}
+
 						group.calculateWidgetSizes(client);
 					}
 
-					if (!config.hiddenGameModeIcons().isEmpty())
-					{
-						group.hideGameModeIcons(config.hiddenGameModeIcons(), client);
-					}
+
+
+					group.extractTimestamp(timestampIntegration.getTimestampTemplate(), timestampIntegration.getTimestampTemplateWidth(),
+						client, timestampIntegration.isFixedWidthTimestampEnabled());
 
 					group.calculateMessageIndent(config);
-
-					if (timestampIntegration.isFixedWidthTimestampEnabled())
-					{
-						group.extractTimestamp(timestampIntegration.getTimestampTemplate(), timestampIntegration.getTimestampTemplateWidth(), client);
-					}
 
 					group.applyIndent();
 

@@ -59,7 +59,7 @@ public class ChatWidgetGroup
 	@Nullable
 	private final ChatChannel channelType;
 
-	// X of group at creation within game canvas
+	// X of group at creation
 	@Getter
 	private int x;
 
@@ -67,9 +67,10 @@ public class ChatWidgetGroup
 	public int channelIndent = 0;
 	public int nameIndent = 0;
 
-	// Actual widths of text, not necessarily widths of the Widgets since sometimes widgets are combined and/or not really what the parameter is named
+	// Actual widths of text, not necessarily widths of the Widgets since sometimes widgets are combined
 	@VisibleForTesting
 	public int channelWidth = 0;
+	// Chat timestamp width
 	@VisibleForTesting
 	public int prefixWidth = 0;
 	@VisibleForTesting
@@ -174,7 +175,7 @@ public class ChatWidgetGroup
 		}
 		else if (name != null)
 		{
-			nameWidth = name.getWidth() + 3;
+			nameWidth = getTextLength(name.getText(), client) + 3;
 		}
 		if (rank != null)
 		{
@@ -368,8 +369,8 @@ public class ChatWidgetGroup
 		MESSAGE
 	}
 
-	public void extractTimestamp(FormatterExtractor.ExtractionResult template, int timestampWidth, Client client)
-	{
+	public void extractTimestamp(FormatterExtractor.ExtractionResult template, int timestampWidth, Client client,
+								 boolean applyTimestamp) {
 		if (template == null)
 		{
 			timestamp = null;
@@ -382,8 +383,13 @@ public class ChatWidgetGroup
 
 		timestamp = FormatterExtractor.extractFromText(template, timestampWidget.getText());
 
-		if (timestamp == null)
+		if (timestamp == null || !applyTimestamp)
 		{
+			if (timestamp != null && prefixWidth == 0) {
+				// TODO: confirm accuracy
+				prefixWidth = getTextLength(timestampWidget.getText(), client) - getTextLength(timestamp.getRemainingText(), client);
+				nameWidth -= prefixWidth;
+			}
 			return;
 		}
 
@@ -407,6 +413,12 @@ public class ChatWidgetGroup
 		timestampWidget.setText(timestamp.getRemainingText());
 
 		messageIndent += timestampWidthAdded;
+
+		if (prefixWidth == 0)
+		{
+			prefixWidth = originalTimestampWidth;
+			nameWidth -= originalTimestampWidth;
+		}
 
 		if (widgetsToShift != null)
 		{
