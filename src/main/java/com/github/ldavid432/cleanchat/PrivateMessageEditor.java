@@ -50,18 +50,13 @@ public class PrivateMessageEditor
 
 			chatWidgetGroups = Stream.iterate(0, i -> i < chatWidgets.length, i -> i + 4)
 				.filter(i -> !chatWidgets[i].isHidden() || !chatWidgets[i + 1].isHidden())
-				.map(i -> {
-					Widget widget2 = chatWidgets[i + 1];
-					return new ChatWidgetGroup(
-						null,
-						null,
-						widget2.isHidden() ? null : chatWidgets[i],
-						widget2.isHidden() ? chatWidgets[i] : widget2,
-						clickBoxWidgets[i / 4],
-						List.of(chatWidgets[i + 2], chatWidgets[i + 3]),
-						null
-					);
-				})
+				.map(i -> ChatWidgetGroup.fromPmBox(
+					chatWidgets[i],
+					chatWidgets[i + 1],
+					chatWidgets[i + 2],
+					chatWidgets[i + 3],
+					clickBoxWidgets[i / 4]
+				))
 				.peek(group -> {
 					if (config.removePrivateToFrom() && group.name != null)
 					{

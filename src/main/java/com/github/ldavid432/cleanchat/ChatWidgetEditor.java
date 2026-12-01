@@ -174,7 +174,7 @@ public class ChatWidgetEditor
 					i -> i + 4
 				)
 				.filter(i -> !chatWidgets[i].isHidden() || !chatWidgets[i + 1].isHidden() || !chatWidgets[i + 2].isHidden() || !chatWidgets[i + 3].isHidden())
-				.map(i -> ChatWidgetGroup.of(
+				.map(i -> ChatWidgetGroup.fromChatbox(
 					chatWidgets[i],
 					chatWidgets[i + 1],
 					chatWidgets[i + 2],

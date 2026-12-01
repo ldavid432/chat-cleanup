@@ -487,8 +487,8 @@ public class ChatWidgetGroup
 
 			fallback message is 0
 	 */
-	public static ChatWidgetGroup of(Widget widget0, Widget widget1, Widget widget2, Widget widget3, Widget clickBox,
-									 @Nullable ChannelNameManager channelNameManager)
+	public static ChatWidgetGroup fromChatbox(Widget widget0, Widget widget1, Widget widget2, Widget widget3, Widget clickBox,
+											  @Nullable ChannelNameManager channelNameManager)
 	{
 		Widget rank = null;
 		Widget channel = null;
@@ -559,6 +559,36 @@ public class ChatWidgetGroup
 			clickBox,
 			unused,
 			match
+		);
+	}
+
+	public static ChatWidgetGroup fromPmBox(Widget widget0, Widget widget1, Widget widget2, Widget widget3, Widget clickBox)
+	{
+		Widget name = null;
+		Widget message;
+		List<Widget> unused = new ArrayList<>();
+		unused.add(widget2);
+		unused.add(widget3);
+
+		if (widget1.isHidden())
+		{
+			message = widget0;
+			unused.add(widget1);
+		}
+		else
+		{
+			name = widget0;
+			message = widget1;
+		}
+
+		return new ChatWidgetGroup(
+			null,
+			null,
+			name,
+			message,
+			clickBox,
+			unused,
+			null
 		);
 	}
 

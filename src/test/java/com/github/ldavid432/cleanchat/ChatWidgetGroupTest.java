@@ -173,7 +173,7 @@ public class ChatWidgetGroupTest
 					break;
 			}
 		}
-		ChatWidgetGroup actual = ChatWidgetGroup.of(
+		ChatWidgetGroup actual = ChatWidgetGroup.fromChatbox(
 			mockWidget(actualWidget0Text),
 			mockWidget(actualWidget1Text),
 			mockWidget(actualWidget2Text),
