@@ -34,7 +34,7 @@ public enum ChatChannel
 		ChannelNameManager::getGuestClanNames,
 		(c, t) -> false,
 		ChannelNameManager::getShortGuestClanName,
-		c -> false,
+		CleanChatChannelsConfig::removeGuestClanRank,
 		CleanChatChannelsConfig::guestClanChannelColor
 	),
 	FRIENDS_CHAT(

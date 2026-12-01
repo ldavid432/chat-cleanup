@@ -369,7 +369,17 @@ public interface CleanChatChannelsConfig extends Config
 		return DEFAULT_CUSTOM_CHANNEL_NAME;
 	}
 
-	// TODO: guest clan ranks?
+	@ConfigItem(
+		keyName = "removeGuestClanRank",
+		name = "Remove guest clan rank",
+		description = "Remove ranks from usernames in the guest clan chat",
+		section = guestClanSection,
+		position = 4
+	)
+	default boolean removeGuestClanRank()
+	{
+		return false;
+	}
 
 	@ConfigSection(
 		name = "Group Iron Chat",
