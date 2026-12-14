@@ -62,8 +62,13 @@ public abstract class BaseCleanChatOverlay extends Overlay
 				List.copyOf(chatWidgetEditor.getChatWidgetGroups()), graphics, false);
 		}
 
-		renderOnChats(client.getWidget(InterfaceID.PmChat.CONTAINER),
-			List.copyOf(privateMessageEditor.getChatWidgetGroups()), graphics, true);
+		Widget mesBox = client.getWidget(InterfaceID.Chatbox.MES_LAYER);
+
+		if (mesBox == null || mesBox.isHidden() || selectedChatTab != ChatTab.CLOSED)
+		{
+			renderOnChats(client.getWidget(InterfaceID.PmChat.CONTAINER),
+				List.copyOf(privateMessageEditor.getChatWidgetGroups()), graphics, true);
+		}
 
 		return null;
 	}
