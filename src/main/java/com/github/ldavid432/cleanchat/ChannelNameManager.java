@@ -6,6 +6,7 @@ import static com.github.ldavid432.cleanchat.util.CleanChatUtil.MAX_CHANNEL_LIST
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import javax.annotation.Nullable;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import lombok.Getter;
@@ -17,12 +18,13 @@ import net.runelite.api.clan.ClanChannel;
 import net.runelite.api.clan.ClanID;
 import net.runelite.api.events.ClanChannelChanged;
 import net.runelite.api.events.FriendsChatSync;
+import net.runelite.api.events.PlayerChanged;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
 
 /**
- * Tracks current and previous chat channel names for use in the ChatWidgetEditor
+ * Tracks current and previous chat channel names as well as current username for use in the ChatWidgetEditor & PrivateMessageEditor
  */
 @Slf4j
 @Singleton
@@ -57,6 +59,10 @@ public class ChannelNameManager
 	@Getter
 	private String shortGroupIronName = DEFAULT_CUSTOM_CHANNEL_NAME;
 
+	@Getter
+	@Nullable
+	private String playerName;
+
 	public void startup()
 	{
 		if (client.getGameState() == GameState.LOGGED_IN)
@@ -86,6 +92,18 @@ public class ChannelNameManager
 					addName(guestClanNames, guestClanChannel.getName());
 				}
 			});
+
+			clientThread.invokeLater(() -> {
+				if (client.getLocalPlayer() != null)
+				{
+					playerName = client.getLocalPlayer().getName();
+					return true;
+				}
+				else
+				{
+					return false;
+				}
+			});
 		}
 
 		updateShortNames();
@@ -97,6 +115,7 @@ public class ChannelNameManager
 		groupIronNames.clear();
 		guestClanNames.clear();
 		friendsChatNames.clear();
+		playerName = null;
 	}
 
 	@Subscribe
@@ -159,6 +178,15 @@ public class ChannelNameManager
 		if (Objects.equals(event.getGroup(), CleanChatChannelsConfig.GROUP) && event.getKey().startsWith("short"))
 		{
 			updateShortNames();
+		}
+	}
+
+	@Subscribe
+	public void onPlayerChanged(PlayerChanged event)
+	{
+		if (client.getLocalPlayer() != null && event.getPlayer() == client.getLocalPlayer())
+		{
+			playerName = client.getLocalPlayer().getName();
 		}
 	}
 

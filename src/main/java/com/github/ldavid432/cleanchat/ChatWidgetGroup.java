@@ -290,6 +290,28 @@ public class ChatWidgetGroup
 		return newText;
 	}
 
+	public void replacePrivateChatName(ChannelNameManager channelNameManager, Client client)
+	{
+		Matcher matcher = Pattern.compile(privateFullNameChatRegex("To")).matcher(name.getText());
+		if (matcher.matches())
+		{
+			if (channelNameManager.getPlayerName() != null)
+			{
+				replaceText(matcher.group(0), name.getText().replaceFirst(privateChatNameRegex("To"),
+					channelNameManager.getPlayerName() + ":"), Pattern.quote(matcher.group(0)), client, name, message);
+			}
+		}
+		else
+		{
+			matcher = Pattern.compile(privateFullNameChatRegex("From")).matcher(name.getText());
+			if (matcher.matches())
+			{
+				replaceText(matcher.group(0), name.getText().replaceFirst(privateChatNameRegex("From"),
+					matcher.group(1) + ":"), Pattern.quote(matcher.group(0)), client, name, message);
+			}
+		}
+	}
+
 	public void removeRank()
 	{
 		if (rank != null)

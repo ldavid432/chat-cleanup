@@ -27,6 +27,9 @@ public class PrivateMessageEditor
 	@Inject
 	private TimestampPluginIntegration timestampIntegration;
 
+	@Inject
+	private ChannelNameManager channelNameManager;
+
 	@Getter
 	private List<ChatWidgetGroup> chatWidgetGroups = List.of();
 
@@ -60,8 +63,7 @@ public class PrivateMessageEditor
 				.peek(group -> {
 					if (config.removePrivateToFrom() && group.name != null)
 					{
-						group.replaceText("To ", "", "To ", client, group.name, group.message);
-						group.replaceText("From ", "", "From ", client, group.name, group.message);
+						group.replacePrivateChatName(channelNameManager, client);
 					}
 
 					if (!config.hiddenGameModeIcons().isEmpty())

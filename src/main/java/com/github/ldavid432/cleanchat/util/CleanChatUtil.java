@@ -154,4 +154,14 @@ public class CleanChatUtil
 		return client.isResized() && client.getVarbitValue(VarbitID.CHATBOX_TRANSPARENCY) == 1;
 	}
 
+	public static String privateFullNameChatRegex(String keyword)
+	{
+		return ".*" + privateChatNameRegex(keyword) + ".*";
+	}
+
+	public static String privateChatNameRegex(String keyword)
+	{
+		return keyword + " (.*):";
+	}
+
 }

@@ -523,8 +523,8 @@ public interface CleanChatChannelsConfig extends Config
 
 	@ConfigItem(
 		keyName = "removeToFrom",
-		name = "Remove To & From",
-		description = "Remove <b>To</b> and <b>From</b> from private chat messages",
+		name = "Replace To & From",
+		description = "Replace <b>To</b> with the receiving username and <b>From</b> with your name in private chat messages",
 		section = privateSection,
 		position = 0
 	)
