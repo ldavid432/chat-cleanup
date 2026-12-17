@@ -155,9 +155,6 @@ public class ChatWidgetEditor
 
 	public void checkReplacements()
 	{
-		// FriendsChatManager is null at the first FriendsChatChanged after login so we have to add this check later
-		channelNameManager.updateFriendsChatName();
-
 		Widget chatbox = client.getWidget(InterfaceID.Chatbox.SCROLLAREA);
 		ChatTab selectedChatTab = ChatTab.of(client.getVarcIntValue(VarClientID.CHAT_VIEW));
 

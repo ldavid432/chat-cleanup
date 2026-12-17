@@ -62,7 +62,11 @@ public class ChannelNameManager
 		if (client.getGameState() == GameState.LOGGED_IN)
 		{
 			clientThread.invokeLater(() -> {
-				updateFriendsChatName();
+				FriendsChatManager friendsChatManager = client.getFriendsChatManager();
+				if (friendsChatManager != null)
+				{
+					addName(friendsChatNames, friendsChatManager.getName());
+				}
 
 				ClanChannel clanChannel = client.getClanChannel(ClanID.CLAN);
 				if (clanChannel != null)
@@ -124,17 +128,13 @@ public class ChannelNameManager
 	{
 		if (event.isSync())
 		{
-			updateFriendsChatName();
-		}
-	}
-
-	public void updateFriendsChatName()
-	{
-		FriendsChatManager friendsChatManager = client.getFriendsChatManager();
-		// This is null at the first FriendsChatChanged after login
-		if (friendsChatManager != null)
-		{
-			addName(friendsChatNames, friendsChatManager.getName());
+			clientThread.invokeLater(() -> {
+				FriendsChatManager friendsChatManager = client.getFriendsChatManager();
+				if (friendsChatManager != null)
+				{
+					addName(friendsChatNames, friendsChatManager.getName());
+				}
+			});
 		}
 	}
 
