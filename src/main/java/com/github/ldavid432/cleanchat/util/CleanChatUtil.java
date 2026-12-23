@@ -34,6 +34,12 @@ public class CleanChatUtil
 		return TAG_REGEXP.matcher(string).replaceAll("").replace('\u00A0', ' ');
 	}
 
+	// Sanitize for use as a map key, not for display
+	public static String sanitizeUsername(String string)
+	{
+		return Text.removeTags(string).replace('\u00A0', ' ').toLowerCase();
+	}
+
 	// Sizes sourced from: https://github.com/JamesShelton140/aqp-finder
 	private static final Map<Character, Integer> CHAR_SIZE_MAP = Map.<Character, Integer>ofEntries(
 		// Upper case

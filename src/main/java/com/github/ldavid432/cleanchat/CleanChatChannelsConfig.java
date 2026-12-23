@@ -80,6 +80,19 @@ public interface CleanChatChannelsConfig extends Config
 		return false;
 	}
 
+	@ConfigItem(
+		keyName = "nicknames",
+		name = "Player nicknames",
+		description = "Replace usernames in chat with custom nicknames.<br>" +
+			"In the format of 'username:nickname'. Each pair goes on a separate line<br>" +
+			"Note: this does not update previous messages",
+		position = 6
+	)
+	default String getNicknames()
+	{
+		return "example user:example nickname";
+	}
+
 	@ConfigSection(
 		name = "Hide Widgets",
 		description = "Hide various non-message chat-related widgets",

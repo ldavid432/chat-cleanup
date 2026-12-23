@@ -24,6 +24,9 @@ All the below options are toggleable (_most_ are **off** by default)
   - Set a custom name for each channel
     - Intended to help you reduce the channel name size instead of full removal, but can also be customized to anything you want
     - See [below](#custom-channel-name) for more details on customization
+  - Set custom player nicknames
+    - Replaces usernames in chat with custom nicknames
+    - See [below](#custom-nicknames) for more details on customization
   - Remove special attack messages
     - Dragon/Crystal/Infernal tools
   - Chat color bar
@@ -68,6 +71,19 @@ After:
   - Example (red): `[<col=ff0000>My Clan</col>]`
 - Can also be used to remove the brackets around your clan name if you so desire
 - To disable either leave blank or reset to the default value (right-click the specific config name)
+
+### Custom player nicknames
+
+Formatted as `user name:nick name` with each entry on a separate line
+
+Also accepts color tags (see `custom channel name` above for info on color tags)
+
+Example:
+```
+user one:nick one
+user two:nick two
+user with color:<col=002200>green nickname</col>
+```
 
 ### Fixed-width timestamps
 

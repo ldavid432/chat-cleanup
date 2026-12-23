@@ -233,8 +233,6 @@ public class ChatWidgetEditor
 						group.calculateWidgetSizes(client);
 					}
 
-
-
 					group.extractTimestamp(timestampIntegration.getTimestampTemplate(), timestampIntegration.getTimestampTemplateWidth(),
 						client, timestampIntegration.isFixedWidthTimestampEnabled());
 

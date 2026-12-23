@@ -3,9 +3,13 @@ package com.github.ldavid432.cleanchat;
 import static com.github.ldavid432.cleanchat.CleanChatChannelsConfig.DEFAULT_CUSTOM_CHANNEL_NAME;
 import com.github.ldavid432.cleanchat.util.CleanChatUtil;
 import static com.github.ldavid432.cleanchat.util.CleanChatUtil.MAX_CHANNEL_LIST_SIZE;
+import static com.github.ldavid432.cleanchat.util.CleanChatUtil.sanitizeUsername;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -14,8 +18,10 @@ import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.Client;
 import net.runelite.api.FriendsChatManager;
 import net.runelite.api.GameState;
+import net.runelite.api.MessageNode;
 import net.runelite.api.clan.ClanChannel;
 import net.runelite.api.clan.ClanID;
+import net.runelite.api.events.ChatMessage;
 import net.runelite.api.events.ClanChannelChanged;
 import net.runelite.api.events.FriendsChatSync;
 import net.runelite.api.events.PlayerChanged;
@@ -63,6 +69,9 @@ public class ChannelNameManager
 	@Nullable
 	private String playerName;
 
+	@Getter
+	private Map<String, String> nicknames;
+
 	public void startup()
 	{
 		if (client.getGameState() == GameState.LOGGED_IN)
@@ -107,6 +116,8 @@ public class ChannelNameManager
 		}
 
 		updateShortNames();
+
+		updateNicknames();
 	}
 
 	public void shutdown()
@@ -179,6 +190,10 @@ public class ChannelNameManager
 		{
 			updateShortNames();
 		}
+		else if (Objects.equals(event.getGroup(), CleanChatChannelsConfig.GROUP) && event.getKey().equals("nicknames"))
+		{
+			updateNicknames();
+		}
 	}
 
 	@Subscribe
@@ -196,5 +211,48 @@ public class ChannelNameManager
 		shortGuestClanName = config.getShortGuestClanName();
 		shortFriendsChatName = config.getShortFriendsName();
 		shortGroupIronName = config.getShortGroupIronName();
+	}
+
+	private void updateNicknames()
+	{
+		nicknames = Arrays.stream(config.getNicknames().split("\n"))
+			.map(l -> {
+				String[] s = l.split(":");
+				if (s.length == 2)
+				{
+					return Map.entry(sanitizeUsername(s[0]), s[1]);
+				}
+				else
+				{
+					return null;
+				}
+			})
+			.filter(Objects::nonNull)
+			.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+	}
+
+	@Subscribe
+	public void onChatMessage(ChatMessage event)
+	{
+		MessageNode messageNode = event.getMessageNode();
+		if (messageNode.getName() != null)
+		{
+			if (!config.getNicknames().isEmpty() && !Objects.equals(config.getNicknames(), "example user:example nickname"))
+			{
+				String nickname = nicknames.get(sanitizeUsername(messageNode.getName()));
+				if (nickname != null)
+				{
+					// Copied from reword-manager: https://github.com/ejaz-karim/reword-manager/blob/master/src/main/java/com/rewordmanager/RewordManagerPlugin.java
+					String playerFullName = messageNode.getName();
+					String playerPrefix = "";
+					if (playerFullName.contains(">"))
+					{
+						playerPrefix = playerFullName.replaceAll(">(?!.*>).*", ">");
+					}
+
+					messageNode.setName(playerPrefix + nickname);
+				}
+			}
+		}
 	}
 }
